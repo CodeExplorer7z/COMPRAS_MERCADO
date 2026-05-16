@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MI LISTA</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --primary-light: #e8f5e9;
+            --danger: #c62828;
+            --text: #333;
+            --disabled: #e0e0e0;
+            --disabled-text: #a0a0a0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 8px;
+            background-color: #f4f6f7;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 580px; 
+            margin: 0 auto;
+            background: #fff;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+
+        .main-title {
+            color: var(--primary);
+            text-align: center;
+            margin-top: 0;
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn {
+            font-family: Arial, sans-serif;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+
+        .btn-save {
+            background-color: #1976d2;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            color: white;
+            border: 1px solid #8b0000;
+            cursor: pointer;
+        }
+
+        .actions-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-bottom: 12px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 6px 4px;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        /* Proporciones de columnas en la interfaz web original */
+        th:nth-child(1), td:nth-child(1) { width: 30%; } /* Producto */
+        th:nth-child(2), td:nth-child(2) { width: 14%; } /* Cantidad */
+        th:nth-child(3), td:nth-child(3) { width: 20%; } /* Unidad de Medida */
+        th:nth-child(4), td:nth-child(4) { width: 16%; } /* Precio Unitario */
+        th:nth-child(5), td:nth-child(5) { width: 14%; } /* Subtotal */
+        th:nth-child(6), td:nth-child(6) { width: 6%; }  /* Acción */
+
+        th {
+            background-color: var(--primary-light);
+            color: #4a7c59;
+            font-size: 13px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            border: 1px solid #ccc;
+            padding: 6px 4px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+            background: #fff;
+            color: var(--text);
+            box-sizing: border-box;
+        }
+
+        .txt-num {
+            text-align: center;
+        }
+
+        input:disabled {
+            background-color: var(--disabled) !important;
+            color: var(--disabled-text) !important;
+            cursor: not-allowed;
+        }
+
+        .total-section {
+            text-align: right;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 10px;
+            background-color: var(--primary-light);
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .info-nota {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        /* ========================================== */
+        /* ESTILOS INTERNOS DE EXPORTACIÓN (TICKET)   */
+        /* ========================================== */
+        .ticket-layout {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+            font-family: 'Courier New', Courier, monospace !important;
+            width: 400px !important; 
+            padding: 15px 8px !important;
+            box-sizing: border-box !important;
+            border: none !important;
+        }
+
+        .ticket-layout table {
+            width: 100% !important;
+            table-layout: fixed !important;
+            border-collapse: collapse !important;
+        }
+
+        .ticket-layout th, .ticket-layout td {
+            background: none !important;
+            border: none !important;
+            color: #000000 !important;
+            font-size: 14px !important;
+            font-weight: bold !important;
+            padding: 6px 2px !important;
+        }
+
+        .ticket-layout th:nth-child(1), .ticket-layout td:nth-child(1) { width: 38% !important; text-align: left !important; }
+        .ticket-layout th:nth-child(2), .ticket-layout td:nth-child(2) { width: 14% !important; text-align: right !important; }
+        .ticket-layout th:nth-child(3), .ticket-layout td:nth-child(3) { width: 14% !important; text-align: right !important; } /* UNID */
+        .ticket-layout th:nth-child(4), .ticket-layout td:nth-child(4) { width: 16% !important; text-align: right !important; } /* P.U. */
+        .ticket-layout th:nth-child(5), .ticket-layout td:nth-child(5) { width: 18% !important; text-align: right !important; }
+
+        .ticket-layout th:nth-child(6), .ticket-layout td:nth-child(6) {
+            display: none !important;
+        }
+
+        .ticket-layout .total-section {
+            background: none !important;
+            color: #000000 !important;
+            font-size: 18px !important;
+            font-weight: bold !important;
+            padding: 20px 0 0 0 !important;
+            margin-top: 5px !important;
+            border: none !important;
+            text-align: right !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="lista-mercado">
+    <h2 class="main-title">🛒 LISTA DE COMPRAS</h2>
+    <div class="info-nota">
+      
+    </div>
+    
+    <div class="actions-header" data-html2canvas-ignore="true">
+        <button class="btn" onclick="agregarFila()">＋ Añadir</button>
+        <button class="btn btn-save" onclick="exportarImagen()">📷 Guardar</button>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Unidad de Medida</th>
+                    <th>Precio Unitario</th>
+                    <th>Subtotal</th>
+                    <th data-html2canvas-ignore="true">Acción</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-cuerpo">
+                </tbody>
+        </table>
+    </div>
+
+    <div class="total-section">
+        Total: S/. <span id="gran-total">0.00</span>
+    </div>
+</div>
+
+<script>
+    const sugeridos = ["", "", "", "", ""];
+
+    window.onload = function() {
+        for (let i = 0; i < 5; i++) {
+            agregarFila(sugeridos[i] || "");
+        }
+    };
+
+    function agregarFila(valorNombre = "") {
+        const tbody = document.getElementById('tabla-cuerpo');
+        const tr = document.createElement('tr');
+
+        tr.innerHTML = `
+            <td>
+                <input type="text" value="${valorNombre}" placeholder="" class="prod-nombre" onblur="formatearTexto(this)">
+            </td>
+            <td>
+                <input type="text" placeholder="0" class="prod-cant txt-num" oninput="calcularDesdeInputs(this);">
+            </td>
+            <td>
+                <select class="prod-medida">
+                    <option value="un">un</option>
+                    <option value="Kg">Kg</option>
+                    <option value="mano">mano</option>
+                    <option value="paq">paq</option>
+                    <option value="blister">blister</option>
+                    <option value="caja">caja</option>
+                </select>
+            </td>
+            <td>
+                <input type="number" placeholder="0.00" step="any" class="prod-precio txt-num" oninput="calcularDesdeInputs(this);">
+            </td>
+            <td>
+                <input type="number" placeholder="0.00" step="any" class="prod-subtotal txt-num" oninput="evaluarSubtotalDirecto(this);">
+            </td>
+            <td data-html2canvas-ignore="true" style="text-align: center;">
+                <button class="btn-danger" onclick="eliminarFila(this)">🗙</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+        
+        if(valorNombre === "Papa yungay") {
+            tr.querySelector('.prod-medida').value = "Kg";
+        } else if (valorNombre === "Platano") {
+            tr.querySelector('.prod-medida').value = "mano";
+        }
+    }
+
+    // Función auxiliar matemática para procesar enteros, decimales o fracciones (ej: "1/2")
+    function evaluarFraccion(texto) {
+        texto = texto.trim();
+        if (!texto) return 0;
+        
+        // Si contiene una barra oblicua (fracción pura)
+        if (texto.includes('/')) {
+            const partes = texto.split('/');
+            if (partes.length === 2) {
+                const numerador = parseFloat(partes[0]);
+                const denominador = parseFloat(partes[1]);
+                if (denominador !== 0) {
+                    return numerador / denominador;
+                }
+            }
+            return 0;
+        }
+        
+        return parseFloat(texto) || 0;
+    }
+
+    function formatearTexto(input) {
+        let texto = input.value.trim();
+        if (texto.length > 0) {
+            input.value = texto.charAt(0).toUpperCase() + texto.slice(1).toLowerCase();
+        }
+    }
+
+    function eliminarFila(boton) {
+        const fila = boton.parentNode.parentNode;
+        fila.parentNode.removeChild(fila);
+        calcularTotalGlobal();
+    }
+
+    function calcularDesdeInputs(input) {
+        const fila = input.parentNode.parentNode;
+        const cantidadInput = fila.querySelector('.prod-cant');
+        const precioInput = fila.querySelector('.prod-precio');
+        const subtotalInput = fila.querySelector('.prod-subtotal');
+
+        // Evaluamos la cantidad usando la nueva lógica de fracciones
+        const cantidad = evaluarFraccion(cantidadInput.value);
+        const precio = parseFloat(precioInput.value) || 0;
+        
+        if (cantidad > 0 && precio > 0) {
+            subtotalInput.value = (cantidad * precio).toFixed(2);
+        } else {
+            subtotalInput.value = "";
+        }
+        calcularTotalGlobal();
+    }
+
+    function evaluarSubtotalDirecto(subtotalInput) {
+        const fila = subtotalInput.parentNode.parentNode;
+        const cantidadInput = fila.querySelector('.prod-cant');
+        const precioInput = fila.querySelector('.prod-precio');
+
+        if (subtotalInput.value.trim() !== "") {
+            cantidadInput.value = "";
+            precioInput.value = "";
+            cantidadInput.disabled = true;
+            precioInput.disabled = true;
+        } else {
+            cantidadInput.disabled = false;
+            precioInput.disabled = false;
+        }
+        calcularTotalGlobal();
+    }
+
+    function calcularTotalGlobal() {
+        const subtotales = document.querySelectorAll('.prod-subtotal');
+        let total = 0;
+        subtotales.forEach(sub => {
+            total += parseFloat(sub.value) || 0;
+        });
+        document.getElementById('gran-total').textContent = total.toFixed(2);
+    }
+
+    function exportarImagen() {
+        document.querySelectorAll('.prod-nombre').forEach(nombre => formatearTexto(nombre));
+
+        const originalContainer = document.getElementById('lista-mercado');
+        const clon = originalContainer.cloneNode(true);
+        
+        const titulo = clon.querySelector('.main-title');
+        if(titulo) titulo.parentNode.removeChild(titulo);
+        
+        const infoNota = clon.querySelector('.info-nota');
+        if(infoNota) infoNota.parentNode.removeChild(infoNota);
+
+        const tableHead = clon.querySelector('thead tr');
+        tableHead.innerHTML = `
+            <th>PRODUCTO</th>
+            <th>CANT</th>
+            <th>UNID</th>
+            <th>P.U.</th>
+            <th>TOTAL</th>
+            <th></th> 
+        `;
+
+        const filasOriginales = originalContainer.querySelectorAll('tbody tr');
+        const filasClonadas = clon.querySelectorAll('tbody tr');
+        
+        filasClonadas.forEach((trClon, index) => {
+            const trOriginal = filasOriginales[index];
+            
+            const nomVal = trOriginal.querySelector('.prod-nombre').value.trim();
+            const cantVal = trOriginal.querySelector('.prod-cant').value.trim(); // Se toma el texto (fracción o número)
+            const medVal = trOriginal.querySelector('.prod-medida').value;
+            const precVal = trOriginal.querySelector('.prod-precio').value.trim();
+            const subVal = trOriginal.querySelector('.prod-subtotal').value.trim();
+            
+            if (nomVal === "" && subVal === "") {
+                trClon.parentNode.removeChild(trClon);
+                return;
+            }
+
+            const celdas = trClon.querySelectorAll('td');
+            celdas[0].innerHTML = `<span>${nomVal || '-'}</span>`;
+            celdas[1].innerHTML = `<span>${cantVal || '-'}</span>`; // Muestra "1/2", "1/4", etc. en el ticket impreso
+            celdas[2].innerHTML = `<span>${medVal}</span>`; 
+            celdas[3].innerHTML = `<span>${precVal ? parseFloat(precVal).toFixed(2) : '-'}</span>`; 
+            celdas[4].innerHTML = `<span>${subVal ? parseFloat(subVal).toFixed(2) : '0.00'}</span>`;
+        });
+
+        clon.classList.add('ticket-layout');
+        clon.style.boxShadow = 'none';
+        
+        const wrapperOculto = document.createElement('div');
+        wrapperOculto.style.position = 'absolute';
+        wrapperOculto.style.top = '-9999px';
+        wrapperOculto.style.left = '-9999px';
+        wrapperOculto.style.width = '400px'; 
+        
+        wrapperOculto.appendChild(clon);
+        document.body.appendChild(wrapperOculto);
+
+        html2canvas(clon, {
+            scale: 3, 
+            backgroundColor: "#ffffff",
+            logging: false,
+            useCORS: true
+        }).then(canvas => {
+            document.body.removeChild(wrapperOculto);
+
+            const enlace = document.createElement('a');
+            enlace.download = 'ticket-mercado.png';
+            enlace.href = canvas.toDataURL('image/png');
+            enlace.click();
+        });
+    }
+</script>
+
+</body>
+</html>
